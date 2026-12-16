@@ -2,7 +2,6 @@
 
 from flask import Flask, current_app
 
-from app.config import Config
 from app.db.base import DatabaseBackend
 from app.db.dynamodb_backend import DynamoDBBackend
 from app.db.seed import seed_initial_data
@@ -25,7 +24,7 @@ def create_db_backend(app: Flask) -> DatabaseBackend:
 
     backend.init_schema()
     if app.config.get("SEED_SAMPLE_DATA", True):
-        seed_initial_data(backend, Config)
+        seed_initial_data(backend, app.config)
     return backend
 
 

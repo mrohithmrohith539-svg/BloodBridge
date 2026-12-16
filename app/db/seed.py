@@ -1,35 +1,46 @@
 """Sample demonstration data seeder for BloodBridge."""
 
+from typing import Any
 from werkzeug.security import generate_password_hash
 
 from app.config import Config
 from app.db.base import DatabaseBackend
 
 
-def seed_initial_data(db: DatabaseBackend, config: type[Config] = Config) -> None:
+def _cfg(config: Any, key: str, default: Any = "") -> Any:
+    if isinstance(config, dict):
+        return config.get(key, default)
+    return getattr(config, key, default)
+
+
+def seed_initial_data(db: DatabaseBackend, config: Any = Config) -> None:
     """Populate realistic sample records when the database is empty."""
-    # Seed default admin account if none exists
-    if not db.list_admins():
+    # Seed admin account only when DEFAULT_ADMIN_PASSWORD is explicitly configured via env
+    admin_password = (_cfg(config, "DEFAULT_ADMIN_PASSWORD", "") or "").strip()
+    admin_email = (_cfg(config, "DEFAULT_ADMIN_EMAIL", "admin@bloodbridge.org") or "").strip().lower()
+    if not db.list_admins() and admin_password and admin_email:
         db.create_admin(
             {
                 "full_name": "Dr. Ananya Sharma",
-                "email": config.DEFAULT_ADMIN_EMAIL,
-                "password_hash": generate_password_hash(config.DEFAULT_ADMIN_PASSWORD),
+                "email": admin_email,
+                "password_hash": generate_password_hash(admin_password),
                 "role": "admin",
                 "department": "Chief Medical Blood Bank Operations",
             }
         )
 
-    # Seed default user account if none exists
-    if not db.list_users():
+    # Seed sample user account only when DEFAULT_USER_PASSWORD is explicitly configured via env
+    user_password = (_cfg(config, "DEFAULT_USER_PASSWORD", "") or "").strip()
+    user_email = (_cfg(config, "DEFAULT_USER_EMAIL", "user@bloodbridge.org") or "").strip().lower()
+    if not db.list_users() and user_password and user_email:
         db.create_user(
             {
                 "full_name": "Rahul Verma",
-                "email": config.DEFAULT_USER_EMAIL,
-                "password_hash": generate_password_hash(config.DEFAULT_USER_PASSWORD),
+                "email": user_email,
+                "password_hash": generate_password_hash(user_password),
                 "role": "user",
                 "city": "Bengaluru",
-                "phone": "+919845011223",
+                "phone": "+919000000000",
             }
         )
 

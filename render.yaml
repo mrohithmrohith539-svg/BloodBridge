@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: bloodbridge
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 2 --threads 4 --bind 0.0.0.0:$PORT wsgi:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: DB_BACKEND
+        value: sqlite
+      - key: SEED_SAMPLE_DATA
+        value: "true"
+      - key: DEFAULT_ADMIN_EMAIL
+        value: admin@bloodbridge.org
+      - key: DEFAULT_ADMIN_PASSWORD
+        sync: false

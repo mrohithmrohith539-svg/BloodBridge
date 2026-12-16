@@ -20,8 +20,13 @@ def create_app(config_object=Config) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_object)
 
-    # Support running behind Nginx reverse proxy with HTTPS termination
+    # Support running behind Nginx / Render reverse proxy with HTTPS termination
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
+    if app.config.get("FLASK_ENV") == "production" and not app.config.get("SECRET_KEY_FROM_ENV"):
+        app.logger.warning(
+            "SECRET_KEY environment variable is not set; using an ephemeral per-process key."
+        )
 
     os.makedirs(app.instance_path, exist_ok=True)
     app.extensions["bloodbridge_db"] = create_db_backend(app)

@@ -60,13 +60,18 @@ BloodBridge/
 │   ├── iam-dynamodb-policy.json# Least-privilege AWS IAM policy
 │   └── nginx-bloodbridge.conf  # Nginx reverse proxy + HTTPS config
 ├── scripts/
+│   ├── create_admin.py         # CLI tool to create an admin account securely
 │   └── init_dynamodb.py        # Provision DynamoDB tables and seed sample data
 ├── tests/
 │   └── test_app.py             # Pytest automated test suite
 ├── .env.example
+├── .python-version             # Python version pin for Render (3.12.8)
+├── Procfile                    # Gunicorn start command for PaaS hosting
+├── render.yaml                 # Render Blueprint deployment configuration
 ├── requirements.txt
-├── run.py
-└── wsgi.py
+├── app.py                      # Local development entry point (127.0.0.1:5000)
+├── run.py                      # Alternative local entry point (127.0.0.1:5000)
+└── wsgi.py                     # Production WSGI entry point for Gunicorn
 ```
 
 ---
@@ -104,28 +109,66 @@ Implemented identically in both **SQLite** and **Amazon DynamoDB**:
    ```powershell
    pip install -r requirements.txt
    ```
-4. **Create `.env` from `.env.example`**:
+4. **Create `.env` from `.env.example` and configure your local secrets**:
    ```powershell
    Copy-Item .env.example .env
    ```
-   By default (`DB_BACKEND=auto`, `USE_DYNAMODB=false`), BloodBridge runs immediately on local SQLite (`instance/bloodbridge.db`) and seeds realistic demonstration data automatically.
+   Open `.env` (which is gitignored and never pushed to GitHub) and set:
+   - `SECRET_KEY` to a random hex string (generate one with `python -c "import secrets; print(secrets.token_hex(32))"`)
+   - `DEFAULT_ADMIN_EMAIL` and a strong `DEFAULT_ADMIN_PASSWORD` (or create an admin interactively with `python scripts/create_admin.py`)
+   By default (`DB_BACKEND=auto`, `USE_DYNAMODB=false`), BloodBridge runs immediately on local SQLite (`instance/bloodbridge.db`) and seeds sample blood inventory, donor, and request records automatically.
 5. **Select the Python interpreter in VS Code**:
    - Press `Ctrl + Shift + P` -> `Python: Select Interpreter` -> choose `.\venv\Scripts\python.exe`.
 6. **Run the application**:
    ```powershell
-   python run.py
+   python app.py
    ```
-   Open your browser at: `http://127.0.0.1:5000`
+   Open Google Chrome at: `http://127.0.0.1:5000`
 
-### Demo Presentation Accounts (Seeded Automatically)
-- **Admin Portal (`/admin/login`):**
-  - Email: `admin@bloodbridge.org`
-  - Password: `Admin@BloodBridge2026`
-- **User Account (`/login`):**
-  - Email: `user@bloodbridge.org`
-  - Password: `User@BloodBridge2026`
+---
 
-*(Change these in `.env` before deploying to production.)*
+## Deploying Online with Render (Beginner Guide for Windows 11)
+
+This repository includes [render.yaml](render.yaml), [Procfile](Procfile), [.python-version](.python-version), and [wsgi.py](wsgi.py) so you can deploy directly from GitHub.
+
+### Step 1: Verify Your Code Is Pushed to GitHub
+In VS Code terminal (`Ctrl + ~`), verify no `.env` or `.db` files are staged and push any local changes:
+```powershell
+git status
+git add .
+git commit -m "Prepare BloodBridge for Render deployment"
+git push
+```
+
+### Step 2: Create a Render Web Service
+1. Go to [https://render.com](https://render.com) and sign in with your **GitHub** account (`mrohithmrohith539-svg`).
+2. Click **New +** -> **Web Service** (or **Blueprint** to auto-read `render.yaml`).
+3. Select the **`mrohithmrohith539-svg/BloodBridge`** repository and click **Connect**.
+4. Confirm the service settings:
+   - **Language / Runtime:** `Python 3`
+   - **Branch:** `main`
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `gunicorn --workers 2 --threads 4 --bind 0.0.0.0:$PORT wsgi:app`
+   - **Health Check Path:** `/api/health`
+
+### Step 3: Set Production Environment Variables in Render
+Under **Environment** -> **Add Environment Variable**, configure:
+- `PYTHON_VERSION` = `3.12.8`
+- `FLASK_ENV` = `production`
+- `SECRET_KEY` = click **Generate** (creates a cryptographically random value)
+- `SESSION_COOKIE_SECURE` = `true`
+- `DB_BACKEND` = `sqlite` *(or `dynamodb` if connecting AWS DynamoDB)*
+- `SEED_SAMPLE_DATA` = `true`
+- `DEFAULT_ADMIN_EMAIL` = `admin@bloodbridge.org`
+- `DEFAULT_ADMIN_PASSWORD` = `<choose-a-strong-password-for-your-live-admin>`
+
+### Step 4: Deploy & Verify
+1. Click **Deploy Web Service** and wait for Render's build logs to finish (`Your service is live`).
+2. Open your live Render URL (e.g., `https://bloodbridge.onrender.com`):
+   - Visit `/api/health` -> should return `{"database":"sqlite","service":"BloodBridge","status":"ok"}`.
+   - Test `/` (Home + About section), `/register-donor`, `/donors`, `/emergency`, `/dashboard`, and `/admin/login`.
+
+> **Important Note on SQLite vs. Persistent Storage on Render:** Render's **Free** tier uses an ephemeral filesystem, which resets local `instance/bloodbridge.db` whenever the service sleeps/redeploys. For persistent production storage across restarts, either attach a **Render Persistent Disk** mounted at `instance/` or configure **Amazon DynamoDB** by setting `DB_BACKEND=dynamodb`, `USE_DYNAMODB=true`, `AWS_REGION`, and your IAM credentials as secret environment variables in Render.
 
 ---
 

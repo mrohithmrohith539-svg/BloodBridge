@@ -1,9 +1,10 @@
 """Automated test suite for BloodBridge covering routes, validation, privacy, and RBAC."""
 
+import secrets
 import pytest
 
 from app import create_app
-from app.config import TestConfig
+from app.config import Config, TestConfig
 from app.db.seed import seed_initial_data
 
 
@@ -13,6 +14,10 @@ def app(tmp_path):
         SQLITE_DB_PATH = str(tmp_path / "test_bloodbridge.db")
         WTF_CSRF_ENABLED = False
         SEED_SAMPLE_DATA = False
+        DEFAULT_ADMIN_EMAIL = "test-admin@bloodbridge.org"
+        DEFAULT_ADMIN_PASSWORD = secrets.token_urlsafe(16)
+        DEFAULT_USER_EMAIL = "test-user@bloodbridge.org"
+        DEFAULT_USER_PASSWORD = secrets.token_urlsafe(16)
 
     flask_app = create_app(TempTestConfig)
     db = flask_app.extensions["bloodbridge_db"]
@@ -162,8 +167,8 @@ def test_admin_login_and_inventory_and_status_updates(client, app):
     login_resp = client.post(
         "/admin/login",
         data={
-            "email": TestConfig.DEFAULT_ADMIN_EMAIL,
-            "password": TestConfig.DEFAULT_ADMIN_PASSWORD,
+            "email": app.config["DEFAULT_ADMIN_EMAIL"],
+            "password": app.config["DEFAULT_ADMIN_PASSWORD"],
         },
         follow_redirects=True,
     )
@@ -201,3 +206,42 @@ def test_api_health_and_stats(client):
     payload = stats.get_json()
     assert payload["total_donors"] >= 1
     assert "blood_group_stats" in payload
+
+
+def test_sqlite_donor_registration_and_search_roundtrip(client, app):
+    # Register a new donor in B- / Kochi
+    reg_resp = client.post(
+        "/register-donor",
+        data={
+            "full_name": "Arjun Menon",
+            "age": "28",
+            "gender": "Male",
+            "mobile": "+919123456789",
+            "email": "arjun.menon@example.org",
+            "blood_group": "B-",
+            "city": "Kochi",
+            "area": "Edappally",
+            "last_donation_date": "2026-05-15",
+            "availability_status": "Available",
+            "consent_given": "on",
+        },
+        follow_redirects=True,
+    )
+    assert reg_resp.status_code == 200
+    assert "Arjun M." in reg_resp.get_data(as_text=True)
+
+    # Search specifically for B- in Kochi
+    search_resp = client.get("/donors?blood_group=B-&location=Kochi")
+    assert search_resp.status_code == 200
+    html = search_resp.get_data(as_text=True)
+    assert "Arjun M." in html
+    assert "Edappally, Kochi" in html
+    assert "+919123456789" not in html
+
+
+def test_no_exposed_credentials_on_login_pages(client):
+    admin_login_html = client.get("/admin/login").get_data(as_text=True)
+    user_login_html = client.get("/login").get_data(as_text=True)
+    assert "Admin@BloodBridge2026" not in admin_login_html
+    assert "User@BloodBridge2026" not in user_login_html
+    assert Config.SECRET_KEY != "bloodbridge-dev-secret-change-in-production"
