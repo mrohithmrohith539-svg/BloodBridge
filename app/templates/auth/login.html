@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}User Login – BloodBridge{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="bb-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="BloodBridge" width="50" height="50" class="mb-2" />
+            <h3 class="fw-bold mb-1">Welcome Back</h3>
+            <p class="small text-secondary mb-0">Sign in to track your blood requests and community updates</p>
+          </div>
+
+          <form method="post" action="{{ url_for('auth.login') }}" class="needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="next" value="{{ next_url }}" />
+
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="email" name="email" placeholder="user@bloodbridge.org" required />
+            </div>
+
+            <div class="mb-4">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required />
+            </div>
+
+            <button type="submit" class="btn btn-bb-primary w-100 btn-lg mb-3">Sign In</button>
+          </form>
+
+          <div class="p-3 rounded-3 small mb-3" style="background: #fff5f6; border: 1px dashed #fda4af;">
+            <div class="fw-bold text-danger mb-1">Demo User Credentials:</div>
+            <div>Email: <code>user@bloodbridge.org</code></div>
+            <div>Password: <code>User@BloodBridge2026</code></div>
+          </div>
+
+          <div class="text-center small">
+            New to BloodBridge? <a href="{{ url_for('auth.signup') }}" class="fw-bold text-danger text-decoration-none">Create an account</a><br />
+            Are you a Blood Bank Admin? <a href="{{ url_for('auth.admin_login') }}" class="fw-semibold text-secondary text-decoration-none">Go to Admin Portal &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

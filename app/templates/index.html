@@ -1,0 +1,487 @@
+{% extends "base.html" %}
+{% block title %}BloodBridge – Donate Blood, Save Lives{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bb-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="bb-pill-badge mb-3">
+          <i class="bi bi-heart-pulse-fill text-danger"></i>
+          Smart Blood Donation &amp; Emergency Network
+        </span>
+        <h1 class="bb-hero-title mb-3">
+          Donate Blood,<br /><span>Save Lives.</span>
+        </h1>
+        <p class="lead text-secondary mb-4">
+          Connecting donors with people who need blood. Every second matters.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('public.register_donor') }}" class="btn btn-bb-primary btn-lg px-4">
+            <i class="bi bi-droplet-fill me-2"></i>Become a Donor
+          </a>
+          <a href="{{ url_for('public.donors') }}" class="btn btn-bb-outline btn-lg px-4">
+            <i class="bi bi-search-heart me-2"></i>Find Blood Donors
+          </a>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-4 small text-secondary">
+          <span><i class="bi bi-shield-lock-fill text-danger me-1"></i>Privacy-Protected Contact</span>
+          <span><i class="bi bi-lightning-charge-fill text-danger me-1"></i>Rapid Emergency Triage</span>
+          <span><i class="bi bi-hospital-fill text-danger me-1"></i>Live Blood Bank Sync</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="bb-hero-visual-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <span class="badge rounded-pill badge-soft-pink fw-bold px-3 py-2">
+                <i class="bi bi-activity me-1"></i>Live Network Pulse
+              </span>
+            </div>
+            <a href="{{ url_for('public.emergency') }}" class="btn btn-sm btn-bb-emergency rounded-pill px-3">
+              <span class="bb-pulse-dot me-1 bg-white"></span>Emergency Desk
+            </a>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <div class="p-3 bg-white rounded-4 border border-danger-subtle">
+                <div class="small text-secondary fw-semibold">Available Donors</div>
+                <div class="fs-2 fw-extrabold text-danger">{{ stats.available_donors }}</div>
+                <div class="small text-muted">Ready to respond</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-white rounded-4 border border-danger-subtle">
+                <div class="small text-secondary fw-semibold">Bank Stock Units</div>
+                <div class="fs-2 fw-extrabold text-dark">{{ stats.total_inventory_units }}</div>
+                <div class="small text-muted">Across 8 blood groups</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-4 p-3 border border-danger-subtle">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="small text-uppercase text-danger">Active Emergency Alerts</strong>
+              <a href="{{ url_for('public.emergency') }}" class="small fw-semibold text-decoration-none text-danger">View all &rarr;</a>
+            </div>
+            {% if active_emergencies %}
+              <div class="d-grid gap-2">
+                {% for em in active_emergencies %}
+                  <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background: #fff5f6;">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="bb-blood-badge-sm">{{ em.blood_group }}</span>
+                      <div>
+                        <div class="fw-semibold small">{{ em.hospital_name }}</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">{{ em.location }} &bull; {{ em.required_units }} unit(s)</div>
+                      </div>
+                    </div>
+                    <span class="badge rounded-pill {% if em.priority == 'Critical' %}text-bg-danger{% else %}text-bg-warning{% endif %}">
+                      {{ em.priority }}
+                    </span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="small text-muted mb-0">No critical alerts pending right now. All requests are currently handled.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Statistics -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-lg-3">
+        <div class="bb-stat-card h-100">
+          <div class="bb-stat-icon mb-3"><i class="bi bi-people-fill"></i></div>
+          <div class="bb-stat-value" data-countup="{{ stats.total_donors }}">{{ stats.total_donors }}</div>
+          <div class="fw-semibold text-secondary">Total Registered Donors</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bb-stat-card h-100">
+          <div class="bb-stat-icon mb-3"><i class="bi bi-clipboard2-pulse-fill"></i></div>
+          <div class="bb-stat-value" data-countup="{{ stats.blood_requests_count }}">{{ stats.blood_requests_count }}</div>
+          <div class="fw-semibold text-secondary">Blood Requests</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bb-stat-card h-100">
+          <div class="bb-stat-icon mb-3"><i class="bi bi-exclamation-octagon-fill"></i></div>
+          <div class="bb-stat-value text-danger" data-countup="{{ stats.emergency_requests_count }}">{{ stats.emergency_requests_count }}</div>
+          <div class="fw-semibold text-secondary">Emergency Requests</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bb-stat-card h-100">
+          <div class="bb-stat-icon mb-3"><i class="bi bi-check2-circle"></i></div>
+          <div class="bb-stat-value text-success" data-countup="{{ stats.successful_connections }}">{{ stats.successful_connections }}</div>
+          <div class="fw-semibold text-secondary">Successful Connections</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About BloodBridge Section -->
+<section id="about" class="bb-about-section py-5">
+  <div class="container">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-6">
+        <span class="bb-pill-badge mb-3">
+          <i class="bi bi-heart-fill text-danger"></i> About Us
+        </span>
+        <h2 class="bb-section-title display-6 mb-3">About BloodBridge</h2>
+        <p class="lead text-dark fw-semibold mb-3">
+          BloodBridge is a centralized healthcare platform designed to connect blood donors with people who need blood—quickly, safely, and reliably.
+        </p>
+        <p class="text-secondary mb-4">
+          Built on modern cloud-ready web architecture, BloodBridge bridges voluntary donors, patients, hospitals, and blood bank administrators in real time so no critical transfusion is delayed by fragmented communication.
+        </p>
+
+        <!-- Mission & Vision Cards -->
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="bb-mission-card p-4 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="bb-mini-icon"><i class="bi bi-bullseye"></i></span>
+                <h6 class="fw-bold mb-0 text-uppercase small text-danger">Our Mission</h6>
+              </div>
+              <p class="fw-bold text-dark mb-0">“Connecting Donors, Saving Lives.”</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="bb-mission-card p-4 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="bb-mini-icon"><i class="bi bi-eye-fill"></i></span>
+                <h6 class="fw-bold mb-0 text-uppercase small text-danger">Our Vision</h6>
+              </div>
+              <p class="small text-secondary fw-semibold mb-0">
+                To make blood donation easier, faster and more accessible to everyone.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="bb-about-img-wrap p-3 p-md-4">
+          <img
+            src="{{ url_for('static', filename='img/about-bloodbridge.svg') }}"
+            alt="BloodBridge connecting verified blood donors with hospital emergency care"
+            class="img-fluid rounded-4 w-100"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Why Blood Donation Is Important -->
+    <div class="bb-why-donate-card p-4 p-md-5 mb-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5 order-lg-2">
+          <img
+            src="{{ url_for('static', filename='img/why-donate-blood.svg') }}"
+            alt="One blood donation saves up to three lives"
+            class="img-fluid rounded-4 w-100 shadow-sm"
+          />
+        </div>
+        <div class="col-lg-7 order-lg-1">
+          <div class="bb-section-eyebrow mb-2">Every Drop Matters</div>
+          <h3 class="bb-section-title mb-3">Why Blood Donation Is Important</h3>
+          <p class="text-secondary mb-3">
+            Human blood cannot be manufactured artificially—every emergency surgery, trauma recovery, childbirth complication, thalassemia transfusion, and oncology treatment depends on voluntary human donors.
+          </p>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-heart-pulse-fill text-danger fs-5 mt-1"></i>
+                <div>
+                  <div class="fw-bold small">1 Donation = Up to 3 Lives</div>
+                  <div class="small text-secondary">Separated into red cells, plasma, and platelets for multiple patients.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-clock-history text-danger fs-5 mt-1"></i>
+                <div>
+                  <div class="fw-bold small">Minutes Decide Outcomes</div>
+                  <div class="small text-secondary">Instant access to compatible nearby donors dramatically reduces ICU wait times.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three Core Feature Cards -->
+    <div class="text-center mb-4">
+      <div class="bb-section-eyebrow">Core Platform Capabilities</div>
+      <h3 class="bb-section-title">Designed for Speed, Clarity &amp; Care</h3>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <a href="{{ url_for('public.register_donor') }}" class="bb-feature-card p-4 h-100 text-decoration-none d-block">
+          <div class="bb-feature-icon mb-3">
+            <i class="bi bi-person-plus-fill"></i>
+          </div>
+          <h5 class="fw-bold text-dark mb-2">Easy Donor Registration</h5>
+          <p class="small text-secondary mb-3">
+            Quick, validated onboarding with blood group, city, donation date, availability status, and privacy-protected contact masking.
+          </p>
+          <span class="small fw-bold text-danger">Register Now <i class="bi bi-arrow-right ms-1"></i></span>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a href="{{ url_for('public.donors') }}" class="bb-feature-card p-4 h-100 text-decoration-none d-block">
+          <div class="bb-feature-icon mb-3">
+            <i class="bi bi-search-heart-fill"></i>
+          </div>
+          <h5 class="fw-bold text-dark mb-2">Blood Group Search</h5>
+          <p class="small text-secondary mb-3">
+            Filter available donors across all 8 blood groups and city/area locations in seconds and send safe connection requests.
+          </p>
+          <span class="small fw-bold text-danger">Search Donors <i class="bi bi-arrow-right ms-1"></i></span>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a href="{{ url_for('public.emergency') }}" class="bb-feature-card p-4 h-100 text-decoration-none d-block">
+          <div class="bb-feature-icon mb-3">
+            <i class="bi bi-hospital-fill"></i>
+          </div>
+          <h5 class="fw-bold text-dark mb-2">Emergency Blood Support</h5>
+          <p class="small text-secondary mb-3">
+            Priority-tagged ICU and hospital emergency dispatch queue backed by live inventory tracking and AWS cloud scalability.
+          </p>
+          <span class="small fw-bold text-danger">Emergency Desk <i class="bi bi-arrow-right ms-1"></i></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Blood Group Availability Cards -->
+<section class="py-5 bg-white border-top border-bottom border-danger-subtle">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <div class="bb-section-eyebrow">Live Blood Availability</div>
+        <h2 class="bb-section-title mb-1">Blood Group Availability</h2>
+        <p class="text-secondary mb-0">Real-time registered donor counts and blood bank units across all 8 groups.</p>
+      </div>
+      <a href="{{ url_for('public.donors') }}" class="btn btn-bb-outline btn-sm">
+        Search All Donors <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-3">
+      {% for bg in blood_groups %}
+        {% set info = stats.blood_group_stats[bg] %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <a href="{{ url_for('public.donors', blood_group=bg) }}" class="bb-blood-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="bb-blood-badge">{{ bg }}</span>
+              {% if info.status_label == 'Healthy' %}
+                <span class="badge rounded-pill badge-soft-success">{{ info.status_label }}</span>
+              {% elif info.status_label == 'Moderate' %}
+                <span class="badge rounded-pill badge-soft-info">{{ info.status_label }}</span>
+              {% elif info.status_label == 'Low' %}
+                <span class="badge rounded-pill badge-soft-warning">{{ info.status_label }}</span>
+              {% else %}
+                <span class="badge rounded-pill badge-soft-danger">{{ info.status_label }}</span>
+              {% endif %}
+            </div>
+            <div class="fw-bold fs-5 mb-1">{{ info.donors_available }} Available Donor{% if info.donors_available != 1 %}s{% endif %}</div>
+            <div class="small text-secondary">{{ info.inventory_units }} Units in Inventory &bull; {{ info.donors_total }} Total</div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How BloodBridge Works -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center max-w-2xl mx-auto mb-5">
+      <div class="bb-section-eyebrow">Simple 4-Step Flow</div>
+      <h2 class="bb-section-title">How BloodBridge Works</h2>
+      <p class="text-secondary">Designed for speed, verification, and donor privacy when every minute counts.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="bb-card bb-card-hover p-4 h-100">
+          <div class="bb-step-num mb-3">1</div>
+          <h5 class="fw-bold">Register as a Donor</h5>
+          <p class="text-secondary small mb-0">
+            Voluntary donors submit their blood group, city, donation history, and availability status in under 60 seconds.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bb-card bb-card-hover p-4 h-100">
+          <div class="bb-step-num mb-3">2</div>
+          <h5 class="fw-bold">Search or Raise Alert</h5>
+          <p class="text-secondary small mb-0">
+            Patients and hospitals filter donors by blood group &amp; location or submit a prioritized Emergency Blood Request.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bb-card bb-card-hover p-4 h-100">
+          <div class="bb-step-num mb-3">3</div>
+          <h5 class="fw-bold">Privacy-Safe Matching</h5>
+          <p class="text-secondary small mb-0">
+            Donor phone numbers and emails stay masked publicly while BloodBridge coordinators match requests safely.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bb-card bb-card-hover p-4 h-100">
+          <div class="bb-step-num mb-3">4</div>
+          <h5 class="fw-bold">Coordinate &amp; Save Lives</h5>
+          <p class="text-secondary small mb-0">
+            Administrators verify stock, track status from Pending to Completed, and close the loop with hospitals.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose BloodBridge -->
+<section class="py-5 bg-white border-top border-danger-subtle">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <div class="bb-section-eyebrow">Why Choose BloodBridge</div>
+        <h2 class="bb-section-title mb-3">Built Like a Modern Healthcare Command Center</h2>
+        <p class="text-secondary mb-4">
+          Traditional blood directories rely on outdated spreadsheets and expose personal phone numbers. BloodBridge replaces guesswork with live inventory, emergency triage, and strict privacy protection.
+        </p>
+        <a href="{{ url_for('dashboard.user_dashboard') }}" class="btn btn-bb-primary">
+          Explore Live Dashboard <i class="bi bi-speedometer2 ms-2"></i>
+        </a>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="bb-card p-4 h-100">
+              <i class="bi bi-shield-lock text-danger fs-3 mb-2 d-block"></i>
+              <h6 class="fw-bold">Zero Public Data Leaks</h6>
+              <p class="small text-secondary mb-0">Personal mobile numbers and emails are masked on all public pages and only shared via authorized coordination.</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="bb-card p-4 h-100">
+              <i class="bi bi-broadcast text-danger fs-3 mb-2 d-block"></i>
+              <h6 class="fw-bold">Priority Emergency Queue</h6>
+              <p class="small text-secondary mb-0">Critical and Urgent ICU requests surface immediately at the top of dashboards for rapid hospital action.</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="bb-card p-4 h-100">
+              <i class="bi bi-box2-heart text-danger fs-3 mb-2 d-block"></i>
+              <h6 class="fw-bold">Live Inventory Tracking</h6>
+              <p class="small text-secondary mb-0">Hospital admins update stock levels per blood group with low-stock threshold warnings.</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="bb-card p-4 h-100">
+              <i class="bi bi-cloud-check text-danger fs-3 mb-2 d-block"></i>
+              <h6 class="fw-bold">AWS Cloud-Ready Architecture</h6>
+              <p class="small text-secondary mb-0">Designed for Amazon EC2, IAM, and DynamoDB with seamless local SQLite support for development.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Emergency Blood Request CTA -->
+<section class="py-5">
+  <div class="container">
+    <div class="bb-emergency-banner p-4 p-md-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge rounded-pill bg-white text-danger fw-bold px-3 py-2 mb-3">
+            <span class="bb-pulse-dot me-1"></span> Urgent Hospital or ICU Need?
+          </span>
+          <h2 class="fw-extrabold mb-2">Need Blood Immediately for an Emergency?</h2>
+          <p class="mb-0 opacity-90">
+            Submit an emergency blood request in seconds. It is immediately prioritized on the live BloodBridge emergency board and flagged for administrators.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="{{ url_for('public.emergency') }}" class="btn btn-light btn-lg text-danger fw-bold px-4 rounded-4 shadow">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Submit Emergency Request
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="bb-section-eyebrow">Community Voices</div>
+      <h2 class="bb-section-title">Trusted by Donors &amp; Hospital Coordinators</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bb-card p-4 h-100">
+          <div class="text-danger mb-2">
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+          </div>
+          <p class="small text-secondary">
+            “When my father needed O- units at midnight, BloodBridge let us log an emergency alert and connect with a verified donor within 25 minutes.”
+          </p>
+          <div class="fw-bold small">Nandini Rao</div>
+          <div class="text-muted" style="font-size: 0.78rem;">Patient Family Member, Bengaluru</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bb-card p-4 h-100">
+          <div class="text-danger mb-2">
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+          </div>
+          <p class="small text-secondary">
+            “I always wanted to register as a donor without getting spam calls. Knowing my phone number stays masked until a real match happens gave me complete confidence.”
+          </p>
+          <div class="fw-bold small">Aarav Kulkarni</div>
+          <div class="text-muted" style="font-size: 0.78rem;">Voluntary O+ Donor</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bb-card p-4 h-100">
+          <div class="text-danger mb-2">
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+          </div>
+          <p class="small text-secondary">
+            “The Admin Dashboard gives our blood bank team instant visibility into low inventory groups and pending emergency requests in one clean screen.”
+          </p>
+          <div class="fw-bold small">Dr. Kavita Iyer</div>
+          <div class="text-muted" style="font-size: 0.78rem;">Hospital Transfusion Coordinator</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

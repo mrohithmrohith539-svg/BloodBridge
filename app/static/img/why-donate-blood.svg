@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" fill="none">
+  <defs>
+    <linearGradient id="bagGrad" x1="120" y1="40" x2="210" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="404" height="244" rx="24" fill="#FFFFFF" stroke="#FECDD3" stroke-width="2"/>
+  <circle cx="80" cy="60" r="34" fill="#FFF1F2"/>
+  <circle cx="348" cy="200" r="40" fill="#FFE4E6"/>
+
+  <!-- Blood Bag Illustration -->
+  <path d="M118 28V52" stroke="#9F1239" stroke-width="5" stroke-linecap="round"/>
+  <rect x="76" y="52" width="84" height="122" rx="18" fill="#FFF1F2" stroke="#BE123C" stroke-width="3.5"/>
+  <path d="M80 118C96 110 114 126 156 116V156C156 164 150 170 142 170H94C86 170 80 164 80 156V118Z" fill="url(#bagGrad)"/>
+  <rect x="96" y="72" width="44" height="26" rx="8" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>
+  <text x="118" y="90" text-anchor="middle" fill="#9F1239" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">1 UNIT</text>
+  <path d="M118 174V206C118 218 130 226 144 226H194" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- 3 Lives Saved Hearts -->
+  <rect x="196" y="52" width="186" height="156" rx="18" fill="#FFF5F6" stroke="#FECDD3" stroke-width="2"/>
+  <text x="289" y="84" text-anchor="middle" fill="#881337" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">1 DONATION SAVES</text>
+  <text x="289" y="114" text-anchor="middle" fill="#E11D48" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="800">UP TO 3 LIVES</text>
+
+  <!-- Three Hearts -->
+  <path d="M236 144C236 138 244 134 249 139C254 134 262 138 262 144C262 153 249 162 249 162C249 162 236 153 236 144Z" fill="#E11D48"/>
+  <path d="M276 144C276 138 284 134 289 139C294 134 302 138 302 144C302 153 289 162 289 162C289 162 276 153 276 144Z" fill="#BE123C"/>
+  <path d="M316 144C316 138 324 134 329 139C334 134 342 138 342 144C342 153 329 162 329 162C329 162 316 153 316 144Z" fill="#9F1239"/>
+  <text x="289" y="188" text-anchor="middle" fill="#64748B" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Trauma &#8226; Surgery &#8226; Oncology Care</text>
+</svg>

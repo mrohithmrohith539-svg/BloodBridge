@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – BloodBridge{% endblock %}
+
+{% block content %}
+<section class="bb-page-header">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <span class="badge rounded-pill text-bg-danger px-3 py-2 mb-2">
+          <i class="bi bi-shield-check me-1"></i> Role-Based Admin Command Center
+        </span>
+        <h1 class="bb-section-title mb-1">Administrator Dashboard</h1>
+        <p class="text-secondary mb-0">Manage registered donors, blood inventory, blood requests, and emergency priority dispatches.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('dashboard.user_dashboard') }}" class="btn btn-bb-outline btn-sm">Public Dashboard</a>
+        <form action="{{ url_for('auth.logout') }}" method="post" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Overall Platform Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="bb-stat-card p-3 h-100">
+          <div class="small text-secondary fw-semibold">Donors</div>
+          <div class="fs-3 fw-extrabold">{{ stats.total_donors }}</div>
+          <div class="small text-success">{{ stats.available_donors }} available</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="bb-stat-card p-3 h-100">
+          <div class="small text-secondary fw-semibold">Blood Requests</div>
+          <div class="fs-3 fw-extrabold">{{ stats.blood_requests_count }}</div>
+          <div class="small text-warning">{{ stats.request_status_counts.get('Pending', 0) }} pending</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="bb-stat-card p-3 h-100">
+          <div class="small text-secondary fw-semibold">Emergencies</div>
+          <div class="fs-3 fw-extrabold text-danger">{{ stats.emergency_requests_count }}</div>
+          <div class="small text-danger">{{ stats.active_emergency_count }} active</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="bb-stat-card p-3 h-100">
+          <div class="small text-secondary fw-semibold">Connections</div>
+          <div class="fs-3 fw-extrabold text-success">{{ stats.successful_connections }}</div>
+          <div class="small text-muted">Matched/Done</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="bb-stat-card p-3 h-100">
+          <div class="small text-secondary fw-semibold">Inventory</div>
+          <div class="fs-3 fw-extrabold">{{ stats.total_inventory_units }}</div>
+          <div class="small text-muted">Total units</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="bb-stat-card p-3 h-100">
+          <div class="small text-secondary fw-semibold">Users</div>
+          <div class="fs-3 fw-extrabold">{{ users_count }}</div>
+          <div class="small text-muted">{{ db_backend_name|upper }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Section Jump Links -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="#emergencies-panel" class="btn btn-sm btn-bb-emergency rounded-pill px-3">Emergency Monitor ({{ emergencies|length }})</a>
+      <a href="#inventory-panel" class="btn btn-sm btn-bb-outline rounded-pill px-3">Blood Inventory (8 Groups)</a>
+      <a href="#requests-panel" class="btn btn-sm btn-bb-outline rounded-pill px-3">Blood Requests ({{ blood_requests|length }})</a>
+      <a href="#donors-panel" class="btn btn-sm btn-bb-outline rounded-pill px-3">Donor Records ({{ donors|length }})</a>
+    </div>
+
+    <!-- 1. Emergency Requests Monitor -->
+    <div id="emergencies-panel" class="bb-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="fw-bold mb-0 text-danger"><i class="bi bi-broadcast me-2"></i>Emergency Requests Monitor</h4>
+          <small class="text-secondary">Update triage priority and resolution status in real time.</small>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table bb-table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Patient &amp; Description</th>
+              <th>Group / Units</th>
+              <th>Hospital &amp; Contact</th>
+              <th>Update Priority &amp; Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for em in emergencies %}
+              <tr>
+                <td style="min-width: 240px;">
+                  <div class="fw-bold">{{ em.patient_name }}</div>
+                  <div class="small text-secondary">{{ em.description }}</div>
+                </td>
+                <td>
+                  <span class="bb-blood-badge-sm me-1">{{ em.blood_group }}</span>
+                  <span class="fw-semibold">{{ em.required_units }}u</span>
+                </td>
+                <td class="small">
+                  <div class="fw-semibold">{{ em.hospital_name }}</div>
+                  <div class="text-muted">{{ em.location }}</div>
+                  <div class="text-danger fw-semibold"><i class="bi bi-telephone me-1"></i>{{ em.contact_number }}</div>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.update_emergency', emergency_id=em.id) }}" class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <select name="priority" class="form-select form-select-sm" style="width: auto;">
+                      {% for p in emergency_priorities %}
+                        <option value="{{ p }}" {% if em.priority == p %}selected{% endif %}>{{ p }}</option>
+                      {% endfor %}
+                    </select>
+                    <select name="status" class="form-select form-select-sm" style="width: auto;">
+                      {% for st in request_statuses %}
+                        <option value="{{ st }}" {% if em.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-bb-primary">Save</button>
+                  </form>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.delete_emergency', emergency_id=em.id) }}" onsubmit="return confirm('Delete this emergency request?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="Delete"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No emergency requests logged.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Blood Inventory Management -->
+    <div id="inventory-panel" class="bb-card p-4 mb-4">
+      <div class="mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-box2-heart text-danger me-2"></i>Blood Inventory Management</h4>
+        <small class="text-secondary">Adjust blood bank units and low-stock alert thresholds across all 8 blood groups.</small>
+      </div>
+      <div class="table-responsive">
+        <table class="table bb-table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Blood Group</th>
+              <th>Stock Status</th>
+              <th>Units Available</th>
+              <th>Min Threshold</th>
+              <th>Blood Bank Location</th>
+              <th>Update</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in inventory %}
+              <tr>
+                <td><span class="bb-blood-badge-sm">{{ item.blood_group }}</span></td>
+                <td>
+                  {% if item.units_available == 0 %}
+                    <span class="badge rounded-pill badge-soft-danger">Out of Stock</span>
+                  {% elif item.units_available < item.min_threshold %}
+                    <span class="badge rounded-pill badge-soft-warning">Low Stock</span>
+                  {% else %}
+                    <span class="badge rounded-pill badge-soft-success">Adequate</span>
+                  {% endif %}
+                </td>
+                <td colspan="4">
+                  <form method="post" action="{{ url_for('admin.update_inventory') }}" class="row g-2 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <input type="hidden" name="blood_group" value="{{ item.blood_group }}" />
+                    <div class="col-md-3">
+                      <input type="number" name="units_available" value="{{ item.units_available }}" min="0" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-2">
+                      <input type="number" name="min_threshold" value="{{ item.min_threshold }}" min="1" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-5">
+                      <input type="text" name="bank_location" value="{{ item.bank_location }}" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-2 d-grid">
+                      <button type="submit" class="btn btn-sm btn-bb-outline">Update</button>
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Blood Requests Management -->
+    <div id="requests-panel" class="bb-card p-4 mb-4">
+      <div class="mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-danger me-2"></i>Blood Requests Management</h4>
+        <small class="text-secondary">Review patient/hospital requests, match donors, and update status.</small>
+      </div>
+      <div class="table-responsive">
+        <table class="table bb-table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID &amp; Patient</th>
+              <th>Blood / Units</th>
+              <th>Hospital &amp; Contact</th>
+              <th>Update Status &amp; Donor Match</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in blood_requests %}
+              <tr>
+                <td>
+                  <div class="fw-bold">{{ req.patient_name }}</div>
+                  <div class="small text-muted">Req by {{ req.requester_name }} &bull; <code>{{ req.id }}</code></div>
+                </td>
+                <td>
+                  <span class="bb-blood-badge-sm">{{ req.blood_group }}</span>
+                  <span class="ms-1 fw-semibold">{{ req.units_required }}u</span>
+                </td>
+                <td class="small">
+                  <div class="fw-semibold">{{ req.hospital_name }}, {{ req.city }}</div>
+                  <div class="text-danger">{{ req.contact_number }}</div>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.update_request_status', request_id=req.id) }}" class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <select name="status" class="form-select form-select-sm" style="width: auto;">
+                      {% for st in request_statuses %}
+                        <option value="{{ st }}" {% if req.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <input type="text" name="donor_id" value="{{ req.donor_id }}" placeholder="Donor ID (optional)" class="form-control form-control-sm" style="width: 145px;" />
+                    <button type="submit" class="btn btn-sm btn-bb-primary">Update</button>
+                  </form>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.delete_request', request_id=req.id) }}" onsubmit="return confirm('Delete this blood request?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No blood requests found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Registered Donors Management -->
+    <div id="donors-panel" class="bb-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <h4 class="fw-bold mb-0"><i class="bi bi-people-fill text-danger me-2"></i>Registered Donor Records</h4>
+          <small class="text-secondary">Authorized admin view with full contact details for coordination.</small>
+        </div>
+        <input type="search" id="adminDonorFilter" class="form-control form-control-sm" style="max-width: 260px;" placeholder="Filter donors by name, blood, city..." />
+      </div>
+      <div class="table-responsive">
+        <table class="table bb-table table-hover align-middle mb-0" id="adminDonorsTable">
+          <thead>
+            <tr>
+              <th>Donor</th>
+              <th>Blood Group</th>
+              <th>Location</th>
+              <th>Authorized Contact</th>
+              <th>Availability &amp; Verification</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in donors %}
+              <tr>
+                <td>
+                  <div class="fw-bold">{{ d.full_name }}</div>
+                  <div class="small text-muted">{{ d.age }} yrs &bull; {{ d.gender }} &bull; <code>{{ d.id }}</code></div>
+                </td>
+                <td><span class="bb-blood-badge-sm">{{ d.blood_group }}</span></td>
+                <td class="small">{{ d.area }}, {{ d.city }}</td>
+                <td class="small">
+                  <div><i class="bi bi-telephone me-1 text-danger"></i>{{ d.mobile }}</div>
+                  <div class="text-muted">{{ d.email }}</div>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.update_donor', donor_id=d.id) }}" class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <select name="availability_status" class="form-select form-select-sm" style="width: auto;">
+                      {% for av in availability_statuses %}
+                        <option value="{{ av }}" {% if d.availability_status == av %}selected{% endif %}>{{ av }}</option>
+                      {% endfor %}
+                    </select>
+                    <select name="verified" class="form-select form-select-sm" style="width: auto;">
+                      <option value="true" {% if d.verified %}selected{% endif %}>Verified</option>
+                      <option value="false" {% if not d.verified %}selected{% endif %}>Unverified</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-bb-outline">Save</button>
+                  </form>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.delete_donor', donor_id=d.id) }}" onsubmit="return confirm('Delete donor {{ d.full_name }}?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No donor records found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

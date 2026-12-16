@@ -1,0 +1,18 @@
+# Systemd service unit for running BloodBridge with Gunicorn on Amazon EC2
+# Copy to: /etc/systemd/system/bloodbridge.service
+
+[Unit]
+Description=BloodBridge Gunicorn Application Server
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/var/www/bloodbridge
+EnvironmentFile=/var/www/bloodbridge/.env
+ExecStart=/var/www/bloodbridge/venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 wsgi:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

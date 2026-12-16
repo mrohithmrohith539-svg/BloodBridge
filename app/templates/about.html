@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}About BloodBridge – Every Drop Connects a Life{% endblock %}
+
+{% block content %}
+<!-- About Page Header -->
+<section class="bb-page-header">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="bb-pill-badge mb-2">
+          <i class="bi bi-info-circle-fill text-danger"></i> About BloodBridge
+        </span>
+        <h1 class="bb-section-title mb-2">Every Drop Connects a Life</h1>
+        <p class="lead text-secondary mb-0">
+          BloodBridge is a smart blood donation and emergency management platform uniting blood donors, patients, hospitals, and administrators in one centralized, privacy-first system.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <div class="bb-card p-3 d-inline-block text-start">
+          <div class="small text-secondary fw-semibold">Platform Tagline</div>
+          <div class="fw-bold text-danger">“One Registration. One Connection. One More Life Saved.”</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mission & Live Impact Snapshot -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-7">
+        <div class="bb-card p-4 p-md-5 h-100">
+          <div class="bb-section-eyebrow mb-2">Mission &amp; Problem Solved</div>
+          <h3 class="fw-bold mb-3">Why BloodBridge Exists</h3>
+          <p class="text-secondary">
+            During medical emergencies, families and hospital coordinators often lose precious minutes searching scattered spreadsheets, outdated social media posts, or unverified phone lists—while willing donors worry about having their personal phone numbers exposed publicly.
+          </p>
+          <p class="text-secondary mb-4">
+            <strong>BloodBridge</strong> solves both challenges simultaneously: it provides real-time donor availability filtering, prioritized ICU emergency queues, live 8-group blood inventory management, and masked contact protection so every second leads safely to a life-saving match.
+          </p>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-4 border border-danger-subtle h-100" style="background: #fff5f6;">
+                <h6 class="fw-bold text-danger mb-1"><i class="bi bi-eye-slash-fill me-2"></i>Privacy-First Design</h6>
+                <p class="small text-secondary mb-0">Donor mobile numbers and emails are masked publicly and only visible to authorized administrators during coordination.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-4 border border-danger-subtle h-100" style="background: #fff5f6;">
+                <h6 class="fw-bold text-danger mb-1"><i class="bi bi-lightning-charge-fill me-2"></i>Emergency Priority</h6>
+                <p class="small text-secondary mb-0">Critical, Urgent, and High-priority hospital requests are highlighted immediately across public and admin command views.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="bb-card p-4 h-100 d-flex flex-column justify-content-between" style="background: linear-gradient(160deg, #ffffff 0%, #fff1f2 100%);">
+          <div>
+            <div class="bb-section-eyebrow mb-2">Live Platform Snapshot</div>
+            <h4 class="fw-bold mb-3">Real-Time Database Telemetry</h4>
+            <div class="row g-3 mb-4">
+              <div class="col-6">
+                <div class="p-3 bg-white rounded-4 border border-danger-subtle">
+                  <div class="small text-secondary">Total Donors</div>
+                  <div class="fs-3 fw-extrabold text-danger">{{ stats.total_donors }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 bg-white rounded-4 border border-danger-subtle">
+                  <div class="small text-secondary">Available Now</div>
+                  <div class="fs-3 fw-extrabold text-success">{{ stats.available_donors }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 bg-white rounded-4 border border-danger-subtle">
+                  <div class="small text-secondary">Bank Units</div>
+                  <div class="fs-3 fw-extrabold text-dark">{{ stats.total_inventory_units }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 bg-white rounded-4 border border-danger-subtle">
+                  <div class="small text-secondary">Connections</div>
+                  <div class="fs-3 fw-extrabold text-primary">{{ stats.successful_connections }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 bg-white rounded-4 border border-danger-subtle small">
+            <div class="fw-bold mb-1"><i class="bi bi-hdd-network text-danger me-1"></i>Active Environment Status</div>
+            <div class="text-secondary">Database Engine: <span class="badge rounded-pill badge-soft-pink">{{ db_backend_name|upper }}</span></div>
+            <div class="text-secondary mt-1">Server Origin: <code>{{ request.host_url }}</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Platform Roles & Capabilities -->
+<section class="py-5 bg-white border-top border-bottom border-danger-subtle">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="bb-section-eyebrow">System Stakeholders</div>
+      <h2 class="bb-section-title">Built for Every Role in the Lifesaving Chain</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="bb-card bb-card-hover p-4 h-100">
+          <div class="bb-stat-icon mb-3"><i class="bi bi-droplet-half"></i></div>
+          <h5 class="fw-bold">Blood Donors</h5>
+          <p class="small text-secondary mb-0">
+            Register in under a minute with blood group, city, area, donation history, and live availability while keeping personal contact masked.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bb-card bb-card-hover p-4 h-100">
+          <div class="bb-stat-icon mb-3"><i class="bi bi-search-heart"></i></div>
+          <h5 class="fw-bold">Patients &amp; Families</h5>
+          <p class="small text-secondary mb-0">
+            Search verified donors by blood group and city, submit safe connection requests, and track request progress from Pending to Completed.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bb-card bb-card-hover p-4 h-100">
+          <div class="bb-stat-icon mb-3"><i class="bi bi-hospital"></i></div>
+          <h5 class="fw-bold">Hospitals &amp; ICUs</h5>
+          <p class="small text-secondary mb-0">
+            Log prioritized Emergency Blood Requests with required units, ward context, and hospital location for rapid dispatch.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bb-card bb-card-hover p-4 h-100">
+          <div class="bb-stat-icon mb-3"><i class="bi bi-shield-lock"></i></div>
+          <h5 class="fw-bold">Administrators</h5>
+          <p class="small text-secondary mb-0">
+            Role-restricted Admin Portal to verify donors, update 8-group blood inventory, assign donor matches, and monitor active emergencies.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Technology Stack & Blood Compatibility Reference -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="bb-card p-4 h-100">
+          <div class="bb-section-eyebrow mb-1">Engineering &amp; Cloud</div>
+          <h4 class="fw-bold mb-3">Technology Stack</h4>
+          <ul class="list-group list-group-flush small">
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="fw-semibold">Frontend UI</span>
+              <span class="text-secondary">HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="fw-semibold">Backend API &amp; Server</span>
+              <span class="text-secondary">Python, Flask Blueprints, Gunicorn WSGI</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="fw-semibold">Cloud &amp; Database</span>
+              <span class="text-secondary">AWS DynamoDB (Boto3), Local SQLite Fallback</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="fw-semibold">Hosting &amp; Security</span>
+              <span class="text-secondary">Amazon EC2, AWS IAM Roles, Nginx, HTTPS, CSRF, RBAC</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="bb-card p-4 h-100">
+          <div class="bb-section-eyebrow mb-1">Medical Quick Reference</div>
+          <h4 class="fw-bold mb-3">Blood Group Compatibility Highlights</h4>
+          <div class="row g-2 small">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3" style="background: #fff5f6;">
+                <span class="bb-blood-badge-sm mb-2">O-</span>
+                <div class="fw-bold">Universal Red Cell Donor</div>
+                <div class="text-secondary">Compatible with all 8 blood groups in emergencies.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3" style="background: #fff5f6;">
+                <span class="bb-blood-badge-sm mb-2">AB+</span>
+                <div class="fw-bold">Universal Red Cell Recipient</div>
+                <div class="text-secondary">Can receive red cells from any blood type.</div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="p-3 rounded-3 border border-danger-subtle bg-white text-secondary">
+                <i class="bi bi-check-circle-fill text-danger me-1"></i>
+                Healthy adults aged <strong>18–65</strong> can donate whole blood every <strong>90 days</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="bb-emergency-banner p-4 mt-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <h4 class="fw-bold mb-1">Ready to Connect or Contribute?</h4>
+        <p class="mb-0 opacity-90 small">Register as a voluntary donor, search nearby blood availability, or raise an emergency alert.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('public.register_donor') }}" class="btn btn-light text-danger fw-bold rounded-3">Become a Donor</a>
+        <a href="{{ url_for('public.donors') }}" class="btn btn-outline-light fw-bold rounded-3">Find Donors</a>
+        <a href="{{ url_for('dashboard.user_dashboard') }}" class="btn btn-outline-light fw-bold rounded-3">Open Dashboard</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

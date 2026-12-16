@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Find Blood Donors – BloodBridge{% endblock %}
+
+{% block content %}
+<section class="bb-page-header">
+  <div class="container">
+    <span class="bb-pill-badge mb-2"><i class="bi bi-search-heart text-danger"></i> Donor Directory</span>
+    <h1 class="bb-section-title mb-1">Find Verified Blood Donors</h1>
+    <p class="text-secondary mb-0">Filter donors by blood group and city/area. Donor phone numbers are protected with privacy masking.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Filter Bar -->
+    <div class="bb-card p-4 mb-4">
+      <form method="get" action="{{ url_for('public.donors') }}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="blood_group" class="form-label">Blood Group</label>
+          <select class="form-select" id="blood_group" name="blood_group">
+            <option value="">All Blood Groups</option>
+            {% for bg in blood_groups %}
+              <option value="{{ bg }}" {% if selected_blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="location" class="form-label">Location / City</label>
+          <input type="text" class="form-control" id="location" name="location" value="{{ search_location }}" placeholder="Search city or area (e.g., Bengaluru, Indiranagar)" />
+        </div>
+
+        <div class="col-md-3">
+          <label for="availability" class="form-label">Availability</label>
+          <select class="form-select" id="availability" name="availability">
+            <option value="">All Statuses</option>
+            {% for av in availability_statuses %}
+              <option value="{{ av }}" {% if selected_availability == av %}selected{% endif %}>{{ av }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-bb-primary">
+            <i class="bi bi-search me-1"></i>Search Donors
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div class="text-secondary small">
+        Showing <strong>{{ donors|length }}</strong> matching donor record{% if donors|length != 1 %}s{% endif %}
+        {% if selected_blood_group %} for <span class="badge text-bg-danger">{{ selected_blood_group }}</span>{% endif %}
+        {% if search_location %} in <strong>"{{ search_location }}"</strong>{% endif %}
+      </div>
+      {% if selected_blood_group or search_location or selected_availability %}
+        <a href="{{ url_for('public.donors') }}" class="btn btn-sm btn-outline-secondary rounded-pill">Clear Filters</a>
+      {% endif %}
+    </div>
+
+    <!-- Donor Cards -->
+    {% if donors %}
+      <div class="row g-4">
+        {% for donor in donors %}
+          <div class="col-md-6 col-lg-4">
+            <div class="bb-card bb-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="bb-blood-badge">{{ donor.blood_group }}</span>
+                    <div>
+                      <h5 class="fw-bold mb-0">{{ donor.display_name }}</h5>
+                      <div class="small text-secondary">
+                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ donor.area }}, {{ donor.city }}
+                      </div>
+                    </div>
+                  </div>
+                  {% if donor.availability_status == 'Available' %}
+                    <span class="badge rounded-pill badge-soft-success px-3 py-2">Available</span>
+                  {% elif donor.availability_status == 'Busy' %}
+                    <span class="badge rounded-pill badge-soft-warning px-3 py-2">Busy</span>
+                  {% else %}
+                    <span class="badge rounded-pill badge-soft-info px-3 py-2">Cooldown</span>
+                  {% endif %}
+                </div>
+
+                <div class="p-3 rounded-4 mb-3 small" style="background: #fff5f6;">
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="text-secondary">Last Donation:</span>
+                    <span class="fw-semibold">{{ donor.last_donation_date }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="text-secondary">Contact (Protected):</span>
+                    <span class="fw-semibold"><i class="bi bi-lock-fill text-danger me-1"></i>{{ donor.masked_contact }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span class="text-secondary">Verification:</span>
+                    <span class="fw-semibold text-success">
+                      {% if donor.verified %}<i class="bi bi-patch-check-fill me-1"></i>Verified{% else %}Pending{% endif %}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-grid">
+                <button
+                  type="button"
+                  class="btn btn-bb-outline"
+                  data-bs-toggle="modal"
+                  data-bs-target="#connectDonorModal"
+                  data-donor-id="{{ donor.id }}"
+                  data-donor-name="{{ donor.display_name }}"
+                  data-blood-group="{{ donor.blood_group }}"
+                  data-city="{{ donor.city }}"
+                >
+                  <i class="bi bi-send-check me-2"></i>Request Safe Connection
+                </button>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bb-card p-5 text-center">
+        <i class="bi bi-droplet text-danger fs-1 mb-3 d-block"></i>
+        <h4 class="fw-bold">No Matching Donors Found</h4>
+        <p class="text-secondary mb-4">
+          Try broadening your location search or submit an urgent request so BloodBridge coordinators can alert nearby blood banks.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+          <a href="{{ url_for('public.donors') }}" class="btn btn-bb-outline">Show All Donors</a>
+          <a href="{{ url_for('public.emergency') }}" class="btn btn-bb-emergency">Submit Emergency Request</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Privacy-Protected Donor Connection Modal -->
+<div class="modal fade" id="connectDonorModal" tabindex="-1" aria-labelledby="connectDonorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <div>
+          <h5 class="modal-title fw-bold" id="connectDonorModalLabel">Request Donor Connection</h5>
+          <p class="small text-secondary mb-0" id="modalDonorLabel">Privacy-Protected Match</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="{{ url_for('public.request_blood') }}" class="needs-validation" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="donor_id" id="modalDonorId" value="" />
+        <div class="modal-body">
+          <div class="alert alert-light border border-danger-subtle small rounded-3">
+            <i class="bi bi-shield-lock-fill text-danger me-1"></i>
+            To protect donor privacy, BloodBridge logs your hospital request and notifies the donor securely without exposing their personal phone number publicly.
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Your Name *</label>
+              <input type="text" class="form-control" name="requester_name" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Patient Name *</label>
+              <input type="text" class="form-control" name="patient_name" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Blood Group *</label>
+              <select class="form-select" name="blood_group" id="modalBloodGroup" required>
+                {% for bg in blood_groups %}
+                  <option value="{{ bg }}">{{ bg }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Units Required *</label>
+              <input type="number" class="form-control" name="units_required" value="1" min="1" max="20" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Hospital Name *</label>
+              <input type="text" class="form-control" name="hospital_name" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">City *</label>
+              <input type="text" class="form-control" name="city" id="modalCity" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Your Contact Number *</label>
+              <input type="tel" class="form-control" name="contact_number" placeholder="+91 98XXXXXXXX" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Clinical Notes (Optional)</label>
+              <textarea class="form-control" name="notes" rows="2" placeholder="Ward/time needed..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-bb-primary">Send Connection Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

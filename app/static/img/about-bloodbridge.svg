@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 380" fill="none">
+  <defs>
+    <linearGradient id="bgSoft" x1="20" y1="20" x2="500" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF1F2"/>
+      <stop offset="100%" stop-color="#FFE4E6"/>
+    </linearGradient>
+    <linearGradient id="dropRed" x1="220" y1="70" x2="300" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFF5F6"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="10" y="10" width="500" height="360" rx="28" fill="url(#bgSoft)" stroke="#FECDD3" stroke-width="2"/>
+  <circle cx="95" cy="90" r="46" fill="#FECDD3" opacity="0.45"/>
+  <circle cx="435" cy="295" r="56" fill="#FDA4AF" opacity="0.3"/>
+
+  <!-- Left Donor Card -->
+  <rect x="42" y="122" width="142" height="148" rx="20" fill="url(#cardGrad)" stroke="#FECDD3" stroke-width="2"/>
+  <circle cx="113" cy="168" r="24" fill="#FFE4E6"/>
+  <path d="M113 156C106.4 156 101 161.4 101 168C101 174.6 106.4 180 113 180C119.6 180 125 174.6 125 168C125 161.4 119.6 156 113 156ZM113 185C98.5 185 87 192.5 87 202V208H139V202C139 192.5 127.5 185 113 185Z" fill="#BE123C"/>
+  <rect x="75" y="220" width="76" height="10" rx="5" fill="#FECDD3"/>
+  <rect x="88" y="238" width="50" height="8" rx="4" fill="#FDA4AF"/>
+  <rect x="65" y="104" width="96" height="26" rx="13" fill="#9F1239"/>
+  <text x="113" y="121" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">VERIFIED DONOR</text>
+
+  <!-- Right Hospital / Patient Card -->
+  <rect x="336" y="122" width="142" height="148" rx="20" fill="url(#cardGrad)" stroke="#FECDD3" stroke-width="2"/>
+  <rect x="383" y="150" width="48" height="48" rx="14" fill="#FFE4E6"/>
+  <path d="M402 162H412V170H420V180H412V188H402V180H394V170H402V162Z" fill="#BE123C"/>
+  <rect x="369" y="214" width="76" height="10" rx="5" fill="#FECDD3"/>
+  <rect x="382" y="232" width="50" height="8" rx="4" fill="#FDA4AF"/>
+  <rect x="357" y="104" width="100" height="26" rx="13" fill="#BE123C"/>
+  <text x="407" y="121" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">HOSPITAL CARE</text>
+
+  <!-- Bridge Connection Arc -->
+  <path d="M184 192C218 135 302 135 336 192" stroke="#E11D48" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>
+  <path d="M184 208C224 252 296 252 336 208" stroke="#FB7185" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Center Blood Drop Emblem -->
+  <circle cx="260" cy="176" r="52" fill="#FFFFFF" stroke="#FECDD3" stroke-width="3"/>
+  <path d="M260 132C260 132 232 163 232 183C232 198.5 244.5 211 260 211C275.5 211 288 198.5 288 183C288 163 260 132 260 132Z" fill="url(#dropRed)"/>
+  <path d="M243 184H251L255 174L261 193L266 179L270 184H277" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom Live Badge -->
+  <rect x="138" y="302" width="244" height="38" rx="19" fill="#FFFFFF" stroke="#FECDD3" stroke-width="2"/>
+  <circle cx="164" cy="321" r="6" fill="#E11D48"/>
+  <text x="272" y="325" text-anchor="middle" fill="#881337" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Connecting Donors, Saving Lives</text>
+</svg>

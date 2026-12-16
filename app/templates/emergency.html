@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Emergency Blood Request – BloodBridge{% endblock %}
+
+{% block content %}
+<section class="bb-page-header" style="background: linear-gradient(135deg, #fee2e2 0%, #fff1f2 60%, #ffffff 100%);">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <span class="badge rounded-pill text-bg-danger px-3 py-2 mb-2">
+          <span class="bb-pulse-dot bg-white me-1"></span> 24/7 Priority Emergency Desk
+        </span>
+        <h1 class="bb-section-title mb-1">Emergency Blood Request</h1>
+        <p class="text-secondary mb-0">Submit urgent hospital blood needs and monitor active emergency dispatches in real time.</p>
+      </div>
+      <div class="bb-card px-4 py-3 text-center">
+        <div class="small text-secondary fw-semibold">Active Emergencies</div>
+        <div class="fs-3 fw-extrabold text-danger">{{ stats.active_emergency_count }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Emergency Submission Form -->
+      <div class="col-lg-5">
+        <div class="bb-card p-4 border-danger-subtle">
+          <h4 class="fw-bold text-danger mb-1"><i class="bi bi-exclamation-octagon-fill me-2"></i>Log Emergency Need</h4>
+          <p class="small text-secondary mb-4">Immediately prioritized on the live emergency board and Admin Command Center.</p>
+
+          <form method="post" action="{{ url_for('public.emergency') }}" class="needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="mb-3">
+              <label for="patient_name" class="form-label">Patient Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="patient_name" name="patient_name" value="{{ form_data.get('patient_name', '') }}" required />
+              <div class="invalid-feedback">Patient name is required.</div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label for="blood_group" class="form-label">Required Blood Group <span class="text-danger">*</span></label>
+                <select class="form-select" id="blood_group" name="blood_group" required>
+                  <option value="" disabled {% if not form_data.get('blood_group') %}selected{% endif %}>Select</option>
+                  {% for bg in blood_groups %}
+                    <option value="{{ bg }}" {% if form_data.get('blood_group') == bg %}selected{% endif %}>{{ bg }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-6">
+                <label for="required_units" class="form-label">Required Units <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="required_units" name="required_units" value="{{ form_data.get('required_units', '1') }}" min="1" max="20" required />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="hospital_name" class="form-label">Hospital Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="hospital_name" name="hospital_name" value="{{ form_data.get('hospital_name', '') }}" placeholder="e.g., St. John's Medical College Hospital" required />
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-7">
+                <label for="location" class="form-label">Location <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="location" name="location" value="{{ form_data.get('location', '') }}" placeholder="Area, City" required />
+              </div>
+              <div class="col-md-5">
+                <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
+                <select class="form-select" id="priority" name="priority" required>
+                  {% for p in priorities %}
+                    <option value="{{ p }}" {% if form_data.get('priority', 'Critical') == p %}selected{% endif %}>{{ p }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="contact_number" class="form-label">Contact Number <span class="text-danger">*</span></label>
+              <input type="tel" class="form-control" id="contact_number" name="contact_number" value="{{ form_data.get('contact_number', '') }}" placeholder="+91 98XXXXXXXX" pattern="^\+?[0-9\s\-()]{10,16}$" required />
+              <div class="invalid-feedback">Enter a valid 10–15 digit phone number.</div>
+            </div>
+
+            <div class="mb-4">
+              <label for="description" class="form-label">Emergency Description <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="description" name="description" rows="3" minlength="10" placeholder="Describe urgency, ICU/ward details, or component requirements..." required>{{ form_data.get('description', '') }}</textarea>
+              <div class="invalid-feedback">Please provide at least 10 characters describing the emergency.</div>
+            </div>
+
+            <button type="submit" class="btn btn-bb-emergency btn-lg w-100">
+              <i class="bi bi-broadcast me-2"></i>Submit Emergency Request
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Organized Emergency Requests Dashboard -->
+      <div class="col-lg-7">
+        <div class="bb-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h4 class="fw-bold mb-0">Live Emergency Queue</h4>
+              <small class="text-secondary">Ordered by urgency and active status (Pending &rarr; Matched &rarr; Completed)</small>
+            </div>
+            <span class="badge rounded-pill badge-soft-pink px-3 py-2">{{ emergencies|length }} Total</span>
+          </div>
+
+          {% if emergencies %}
+            <div class="d-grid gap-3">
+              {% for em in emergencies %}
+                <div class="p-3 rounded-4 border {% if em.priority == 'Critical' and em.status == 'Pending' %}border-danger bg-danger bg-opacity-10{% else %}border-danger-subtle bg-white{% endif %}">
+                  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="bb-blood-badge">{{ em.blood_group }}</span>
+                      <div>
+                        <h6 class="fw-bold mb-0">{{ em.patient_name }} &bull; <span class="text-danger">{{ em.required_units }} Unit(s)</span></h6>
+                        <div class="small text-secondary">
+                          <i class="bi bi-hospital me-1"></i>{{ em.hospital_name }} &mdash; {{ em.location }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2 align-items-center">
+                      {% if em.priority == 'Critical' %}
+                        <span class="badge rounded-pill text-bg-danger"><i class="bi bi-lightning-fill me-1"></i>Critical</span>
+                      {% elif em.priority == 'Urgent' %}
+                        <span class="badge rounded-pill text-bg-warning">Urgent</span>
+                      {% else %}
+                        <span class="badge rounded-pill text-bg-info text-dark">High</span>
+                      {% endif %}
+
+                      {% if em.status == 'Completed' %}
+                        <span class="badge rounded-pill badge-soft-success">Completed</span>
+                      {% elif em.status == 'Matched' %}
+                        <span class="badge rounded-pill badge-soft-info">Matched</span>
+                      {% elif em.status == 'Pending' %}
+                        <span class="badge rounded-pill badge-soft-warning">Pending</span>
+                      {% else %}
+                        <span class="badge rounded-pill text-bg-secondary">{{ em.status }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <p class="small text-dark mb-2">{{ em.description }}</p>
+
+                  <div class="d-flex flex-wrap justify-content-between align-items-center small text-secondary pt-2 border-top border-danger-subtle">
+                    <span><i class="bi bi-telephone-fill text-danger me-1"></i>Contact: {{ em.masked_contact }}</span>
+                    <a href="{{ url_for('public.donors', blood_group=em.blood_group) }}" class="fw-semibold text-danger text-decoration-none">
+                      Find Matching {{ em.blood_group }} Donors &rarr;
+                    </a>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-secondary text-center py-4 mb-0">No emergency blood requests logged.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

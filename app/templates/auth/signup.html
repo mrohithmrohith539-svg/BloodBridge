@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Create Account – BloodBridge{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-6">
+        <div class="bb-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="BloodBridge" width="48" height="48" class="mb-2" />
+            <h3 class="fw-bold mb-1">Create BloodBridge Account</h3>
+            <p class="small text-secondary mb-0">Register to submit and monitor your blood requests cleanly</p>
+          </div>
+
+          <form method="post" action="{{ url_for('auth.signup') }}" class="needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-control" name="full_name" value="{{ form_data.get('full_name', '') }}" minlength="2" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Email Address *</label>
+                <input type="email" class="form-control" name="email" value="{{ form_data.get('email', '') }}" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">City</label>
+                <input type="text" class="form-control" name="city" value="{{ form_data.get('city', '') }}" placeholder="e.g., Bengaluru" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="tel" class="form-control" name="phone" value="{{ form_data.get('phone', '') }}" placeholder="+91 98XXXXXXXX" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Password *</label>
+                <input type="password" class="form-control" name="password" minlength="8" required />
+                <div class="form-text">Minimum 8 characters.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Confirm Password *</label>
+                <input type="password" class="form-control" name="confirm_password" minlength="8" required />
+              </div>
+              <div class="col-12 pt-2">
+                <button type="submit" class="btn btn-bb-primary btn-lg w-100">Create Account</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="text-center small mt-4">
+            Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-bold text-danger text-decoration-none">Sign in here</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

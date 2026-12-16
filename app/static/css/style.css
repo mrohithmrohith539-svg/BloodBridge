@@ -1,0 +1,516 @@
+/* ==========================================================================
+   BloodBridge – Smart Blood Donation & Emergency Management System
+   Modern Healthcare Startup Design System
+   Palette: Deep Red, White, Soft Pink & Subtle Gradients
+   ========================================================================== */
+
+:root {
+  --bb-red-900: #6b0f1a;
+  --bb-red-800: #881337;
+  --bb-red-700: #9f1239;
+  --bb-red-600: #be123c;
+  --bb-red-500: #e11d48;
+  --bb-pink-100: #ffe4e6;
+  --bb-pink-50: #fff1f2;
+  --bb-pink-200: #fecdd3;
+  --bb-slate-900: #0f172a;
+  --bb-slate-700: #334155;
+  --bb-slate-500: #64748b;
+  --bb-slate-200: #e2e8f0;
+  --bb-surface: #ffffff;
+  --bb-bg: #fff9fa;
+  --bb-radius-lg: 1.25rem;
+  --bb-radius-md: 0.9rem;
+  --bb-shadow-sm: 0 6px 18px rgba(159, 18, 57, 0.06);
+  --bb-shadow-md: 0 14px 36px rgba(136, 19, 55, 0.1);
+  --bb-shadow-lg: 0 24px 54px rgba(107, 15, 26, 0.16);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bb-bg);
+  color: var(--bb-slate-900);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Navbar */
+.bb-navbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(254, 205, 211, 0.7);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+.bb-brand-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--bb-red-800);
+  line-height: 1.1;
+}
+
+.bb-brand-sub {
+  font-size: 0.72rem;
+  color: var(--bb-slate-500);
+  font-weight: 500;
+}
+
+.bb-nav-link {
+  font-weight: 600;
+  color: var(--bb-slate-700) !important;
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.85rem !important;
+  transition: all 0.2s ease;
+}
+
+.bb-nav-link:hover,
+.bb-nav-link.active {
+  color: var(--bb-red-700) !important;
+  background-color: var(--bb-pink-50);
+}
+
+/* Buttons */
+.btn-bb-primary {
+  background: linear-gradient(135deg, var(--bb-red-500) 0%, var(--bb-red-700) 100%);
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  border-radius: 0.8rem;
+  padding: 0.72rem 1.45rem;
+  box-shadow: 0 10px 24px rgba(190, 18, 60, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-bb-primary:hover,
+.btn-bb-primary:focus {
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(190, 18, 60, 0.34);
+  filter: brightness(1.04);
+}
+
+.btn-bb-outline {
+  background: #ffffff;
+  color: var(--bb-red-700);
+  border: 2px solid var(--bb-pink-200);
+  font-weight: 700;
+  border-radius: 0.8rem;
+  padding: 0.68rem 1.4rem;
+  transition: all 0.2s ease;
+}
+
+.btn-bb-outline:hover {
+  background: var(--bb-pink-50);
+  border-color: var(--bb-red-600);
+  color: var(--bb-red-800);
+  transform: translateY(-2px);
+}
+
+.btn-bb-emergency {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  border-radius: 0.8rem;
+  box-shadow: 0 10px 24px rgba(220, 38, 38, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-bb-emergency:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(153, 27, 27, 0.4);
+}
+
+/* Hero Section */
+.bb-hero {
+  position: relative;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(225, 29, 72, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 12% 82%, rgba(254, 205, 211, 0.55) 0%, transparent 42%),
+    linear-gradient(180deg, #fff5f6 0%, #ffffff 100%);
+  padding: 4.5rem 0 4rem;
+  overflow: hidden;
+}
+
+.bb-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bb-pink-100);
+  color: var(--bb-red-800);
+  border: 1px solid var(--bb-pink-200);
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.bb-hero-title {
+  font-size: clamp(2.35rem, 4.8vw, 3.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--bb-slate-900);
+}
+
+.bb-hero-title span {
+  background: linear-gradient(135deg, var(--bb-red-500), var(--bb-red-800));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bb-hero-visual-card {
+  background: linear-gradient(145deg, #ffffff 0%, #fff1f2 100%);
+  border: 1px solid var(--bb-pink-200);
+  border-radius: 1.75rem;
+  box-shadow: var(--bb-shadow-lg);
+  padding: 2rem;
+}
+
+/* Cards & Surfaces */
+.bb-card {
+  background: var(--bb-surface);
+  border: 1px solid rgba(254, 205, 211, 0.65);
+  border-radius: var(--bb-radius-lg);
+  box-shadow: var(--bb-shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.bb-card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--bb-shadow-md);
+  border-color: var(--bb-red-500);
+}
+
+.bb-stat-card {
+  background: #ffffff;
+  border: 1px solid rgba(254, 205, 211, 0.8);
+  border-radius: var(--bb-radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--bb-shadow-sm);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.bb-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--bb-shadow-md);
+}
+
+.bb-stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  background: var(--bb-pink-100);
+  color: var(--bb-red-700);
+}
+
+.bb-stat-value {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--bb-slate-900);
+}
+
+/* Blood Group Cards & Badges */
+.bb-blood-card {
+  background: #ffffff;
+  border: 1px solid var(--bb-pink-200);
+  border-radius: 1.15rem;
+  padding: 1.25rem;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  box-shadow: var(--bb-shadow-sm);
+  transition: all 0.22s ease;
+}
+
+.bb-blood-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--bb-red-600);
+  background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
+  box-shadow: var(--bb-shadow-md);
+  color: inherit;
+}
+
+.bb-blood-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 50px;
+  height: 50px;
+  padding: 0 0.7rem;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--bb-red-500) 0%, var(--bb-red-800) 100%);
+  box-shadow: 0 8px 18px rgba(190, 18, 60, 0.25);
+}
+
+.bb-blood-badge-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 32px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--bb-red-500) 0%, var(--bb-red-700) 100%);
+}
+
+/* Section Headers */
+.bb-section-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--bb-red-600);
+}
+
+.bb-section-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--bb-slate-900);
+}
+
+/* Step Connector */
+.bb-step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--bb-red-500), var(--bb-red-800));
+  color: #ffffff;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(190, 18, 60, 0.24);
+}
+
+/* Emergency Pulse */
+.bb-pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  display: inline-block;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  animation: bbPulse 1.8s infinite;
+}
+
+@keyframes bbPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+/* Emergency CTA Banner */
+.bb-emergency-banner {
+  background: linear-gradient(135deg, var(--bb-red-900) 0%, var(--bb-red-700) 55%, var(--bb-red-600) 100%);
+  color: #ffffff;
+  border-radius: 1.75rem;
+  box-shadow: var(--bb-shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Page Header */
+.bb-page-header {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffffff 70%, #ffe4e6 100%);
+  border-bottom: 1px solid var(--bb-pink-200);
+  padding: 2.75rem 0;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+  border-radius: 0.75rem;
+  border: 1.5px solid #e2e8f0;
+  padding: 0.68rem 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bb-red-500);
+  box-shadow: 0 0 0 0.22rem rgba(225, 29, 72, 0.14);
+}
+
+.form-label {
+  font-weight: 600;
+  color: var(--bb-slate-700);
+  font-size: 0.9rem;
+}
+
+/* Tables */
+.bb-table thead th {
+  background-color: var(--bb-pink-50);
+  color: var(--bb-red-900);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--bb-pink-200);
+  padding: 0.9rem 1rem;
+}
+
+.bb-table tbody td {
+  padding: 0.9rem 1rem;
+  vertical-align: middle;
+}
+
+/* Footer */
+.bb-footer {
+  background: linear-gradient(180deg, #1e0910 0%, #110509 100%);
+  color: #e2e8f0;
+}
+
+.bb-footer a {
+  color: #fecdd3;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.bb-footer a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Soft Status Badges */
+.badge-soft-success {
+  background-color: #dcfce7;
+  color: #166534;
+}
+.badge-soft-warning {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+.badge-soft-danger {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+.badge-soft-info {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+.badge-soft-pink {
+  background-color: #ffe4e6;
+  color: #9f1239;
+}
+
+/* About BloodBridge Section */
+#about {
+  scroll-margin-top: 88px;
+}
+
+.bb-about-section {
+  background: linear-gradient(180deg, #fff9fa 0%, #fff1f2 50%, #ffffff 100%);
+}
+
+.bb-about-img-wrap {
+  background: #ffffff;
+  border: 1px solid var(--bb-pink-200);
+  border-radius: 1.5rem;
+  box-shadow: var(--bb-shadow-md);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.bb-about-img-wrap:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--bb-shadow-lg);
+}
+
+.bb-mission-card {
+  background: #ffffff;
+  border: 1px solid var(--bb-pink-200);
+  border-radius: 1.15rem;
+  box-shadow: var(--bb-shadow-sm);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.bb-mission-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--bb-red-500);
+  box-shadow: var(--bb-shadow-md);
+}
+
+.bb-mini-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--bb-pink-100);
+  color: var(--bb-red-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.bb-why-donate-card {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffffff 65%, #ffe4e6 100%);
+  border: 1px solid var(--bb-pink-200);
+  border-radius: 1.5rem;
+  box-shadow: var(--bb-shadow-sm);
+}
+
+.bb-feature-card {
+  background: #ffffff;
+  border: 1px solid var(--bb-pink-200);
+  border-radius: 1.25rem;
+  box-shadow: var(--bb-shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.bb-feature-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--bb-red-500);
+  background: linear-gradient(180deg, #ffffff 0%, #fff5f6 100%);
+  box-shadow: var(--bb-shadow-md);
+}
+
+.bb-feature-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--bb-pink-100) 0%, #fecdd3 100%);
+  color: var(--bb-red-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.bb-feature-card:hover .bb-feature-icon {
+  transform: scale(1.06);
+  background: linear-gradient(135deg, var(--bb-red-500) 0%, var(--bb-red-700) 100%);
+  color: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+  .bb-hero {
+    padding: 3rem 0 2.5rem;
+  }
+  .bb-stat-value {
+    font-size: 1.65rem;
+  }
+}

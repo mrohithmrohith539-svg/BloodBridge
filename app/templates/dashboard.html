@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard – BloodBridge{% endblock %}
+
+{% block content %}
+<section class="bb-page-header">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <span class="bb-pill-badge mb-2"><i class="bi bi-speedometer2 text-danger"></i> Live Platform Telemetry</span>
+        <h1 class="bb-section-title mb-1">BloodBridge User Dashboard</h1>
+        <p class="text-secondary mb-0">Real-time overview of registered donors, blood requests, emergency dispatches, and blood group statistics.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('public.request_blood') }}" class="btn btn-bb-outline btn-sm">
+          <i class="bi bi-plus-circle me-1"></i>New Blood Request
+        </a>
+        <a href="{{ url_for('public.emergency') }}" class="btn btn-bb-emergency btn-sm">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>Emergency Request
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Top Live KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="bb-stat-card h-100">
+          <div class="small text-secondary fw-semibold">Registered Donors</div>
+          <div class="bb-stat-value">{{ stats.total_donors }}</div>
+          <div class="small text-success fw-semibold">{{ stats.available_donors }} Currently Available</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bb-stat-card h-100">
+          <div class="small text-secondary fw-semibold">Blood Requests</div>
+          <div class="bb-stat-value">{{ stats.blood_requests_count }}</div>
+          <div class="small text-muted">
+            {{ stats.request_status_counts.get('Pending', 0) }} Pending &bull;
+            {{ stats.request_status_counts.get('Matched', 0) }} Matched &bull;
+            {{ stats.request_status_counts.get('Completed', 0) }} Completed
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bb-stat-card h-100">
+          <div class="small text-secondary fw-semibold">Emergency Requests</div>
+          <div class="bb-stat-value text-danger">{{ stats.emergency_requests_count }}</div>
+          <div class="small text-danger fw-semibold">{{ stats.active_emergency_count }} Active Priority</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bb-stat-card h-100">
+          <div class="small text-secondary fw-semibold">Successful Connections</div>
+          <div class="bb-stat-value text-success">{{ stats.successful_connections }}</div>
+          <div class="small text-muted">{{ stats.total_inventory_units }} Blood Bank Units</div>
+        </div>
+      </div>
+    </div>
+
+    {% if current_user and my_requests %}
+      <div class="bb-card p-4 mb-4 border-danger-subtle">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-person-badge text-danger me-2"></i>My Submitted Blood Requests</h5>
+          <span class="badge rounded-pill badge-soft-pink">{{ my_requests|length }} Request(s)</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table bb-table mb-0">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Patient</th>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Hospital</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in my_requests %}
+                <tr>
+                  <td class="fw-semibold">{{ req.id }}</td>
+                  <td>{{ req.patient_name }}</td>
+                  <td><span class="bb-blood-badge-sm">{{ req.blood_group }}</span></td>
+                  <td>{{ req.units_required }}</td>
+                  <td>{{ req.hospital_name }}, {{ req.city }}</td>
+                  <td>
+                    <span class="badge rounded-pill {% if req.status == 'Completed' %}badge-soft-success{% elif req.status == 'Matched' %}badge-soft-info{% else %}badge-soft-warning{% endif %}">
+                      {{ req.status }}
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Charts & Blood Group Stats -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-7">
+        <div class="bb-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">Blood Group Statistics</h5>
+              <small class="text-secondary">Available donors vs. blood bank inventory units</small>
+            </div>
+          </div>
+          <canvas id="bloodGroupChart" height="145"></canvas>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="bb-card p-4 h-100">
+          <h5 class="fw-bold mb-1">Donor Availability &amp; Request Status</h5>
+          <small class="text-secondary d-block mb-3">Live operational distribution across the platform</small>
+
+          <div class="mb-4">
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+              <span>Available Donors</span>
+              <span class="text-success">{{ availability_counts.get('Available', 0) }}</span>
+            </div>
+            <div class="progress rounded-pill mb-2" style="height: 8px;">
+              {% set total_d = stats.total_donors if stats.total_donors > 0 else 1 %}
+              <div class="progress-bar bg-success" style="width: {{ (availability_counts.get('Available', 0) / total_d * 100)|round(1) }}%"></div>
+            </div>
+
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+              <span>Busy Donors</span>
+              <span class="text-warning">{{ availability_counts.get('Busy', 0) }}</span>
+            </div>
+            <div class="progress rounded-pill mb-2" style="height: 8px;">
+              <div class="progress-bar bg-warning" style="width: {{ (availability_counts.get('Busy', 0) / total_d * 100)|round(1) }}%"></div>
+            </div>
+
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+              <span>Cooldown Period</span>
+              <span class="text-info">{{ availability_counts.get('Cooldown', 0) }}</span>
+            </div>
+            <div class="progress rounded-pill" style="height: 8px;">
+              <div class="progress-bar bg-info" style="width: {{ (availability_counts.get('Cooldown', 0) / total_d * 100)|round(1) }}%"></div>
+            </div>
+          </div>
+
+          <h6 class="fw-bold small text-uppercase text-secondary mb-2">Request Status Breakdown</h6>
+          <div class="row g-2 text-center">
+            <div class="col-4">
+              <div class="p-2 rounded-3 badge-soft-warning">
+                <div class="fs-5 fw-bold">{{ stats.request_status_counts.get('Pending', 0) }}</div>
+                <div class="small fw-semibold">Pending</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded-3 badge-soft-info">
+                <div class="fs-5 fw-bold">{{ stats.request_status_counts.get('Matched', 0) }}</div>
+                <div class="small fw-semibold">Matched</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded-3 badge-soft-success">
+                <div class="fs-5 fw-bold">{{ stats.request_status_counts.get('Completed', 0) }}</div>
+                <div class="small fw-semibold">Completed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Blood Requests & Emergency Requests -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="bb-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Recent Blood Requests</h5>
+            <a href="{{ url_for('public.request_blood') }}" class="small fw-semibold text-danger text-decoration-none">+ Request Blood</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table bb-table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Group</th>
+                  <th>Hospital</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for req in blood_requests %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ req.patient_name }}</div>
+                      <div class="small text-muted">{{ req.units_required }} unit(s)</div>
+                    </td>
+                    <td><span class="bb-blood-badge-sm">{{ req.blood_group }}</span></td>
+                    <td class="small">{{ req.hospital_name }}, {{ req.city }}</td>
+                    <td>
+                      <span class="badge rounded-pill {% if req.status == 'Completed' %}badge-soft-success{% elif req.status == 'Matched' %}badge-soft-info{% elif req.status == 'Pending' %}badge-soft-warning{% else %}text-bg-secondary{% endif %}">
+                        {{ req.status }}
+                      </span>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="4" class="text-center text-muted py-4">No blood requests yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="bb-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-broadcast me-1"></i>Emergency Requests</h5>
+            <a href="{{ url_for('public.emergency') }}" class="small fw-semibold text-danger text-decoration-none">Open Emergency Desk &rarr;</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table bb-table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Patient &amp; Hospital</th>
+                  <th>Group</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for em in emergencies %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ em.patient_name }} ({{ em.required_units }}u)</div>
+                      <div class="small text-muted">{{ em.hospital_name }} &bull; {{ em.location }}</div>
+                    </td>
+                    <td><span class="bb-blood-badge-sm">{{ em.blood_group }}</span></td>
+                    <td>
+                      <span class="badge rounded-pill {% if em.priority == 'Critical' %}text-bg-danger{% elif em.priority == 'Urgent' %}text-bg-warning{% else %}text-bg-info text-dark{% endif %}">
+                        {{ em.priority }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge rounded-pill {% if em.status == 'Completed' %}badge-soft-success{% elif em.status == 'Matched' %}badge-soft-info{% else %}badge-soft-warning{% endif %}">
+                        {{ em.status }}
+                      </span>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="4" class="text-center text-muted py-4">No emergency requests recorded.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Registered Donors (Privacy-Safe) -->
+    <div class="bb-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <h5 class="fw-bold mb-0">Registered Donors (Privacy-Protected View)</h5>
+          <small class="text-secondary">Personal contact details are masked publicly to protect donor privacy.</small>
+        </div>
+        <a href="{{ url_for('public.donors') }}" class="btn btn-sm btn-bb-outline">Search Full Directory</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table bb-table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Donor</th>
+              <th>Blood Group</th>
+              <th>Location</th>
+              <th>Availability</th>
+              <th>Masked Contact</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for donor in donors %}
+              <tr>
+                <td class="fw-semibold">{{ donor.display_name }}</td>
+                <td><span class="bb-blood-badge-sm">{{ donor.blood_group }}</span></td>
+                <td>{{ donor.area }}, {{ donor.city }}</td>
+                <td>
+                  <span class="badge rounded-pill {% if donor.availability_status == 'Available' %}badge-soft-success{% elif donor.availability_status == 'Busy' %}badge-soft-warning{% else %}badge-soft-info{% endif %}">
+                    {{ donor.availability_status }}
+                  </span>
+                </td>
+                <td class="small text-secondary"><i class="bi bi-lock-fill text-danger me-1"></i>{{ donor.masked_contact }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No registered donors yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const ctx = document.getElementById("bloodGroupChart");
+    if (!ctx || typeof Chart === "undefined") return;
+
+    const labels = {{ blood_groups|tojson }};
+    const availableDonors = [
+      {% for bg in blood_groups %}{{ stats.blood_group_stats[bg].donors_available }},{% endfor %}
+    ];
+    const inventoryUnits = [
+      {% for bg in blood_groups %}{{ stats.blood_group_stats[bg].inventory_units }},{% endfor %}
+    ];
+
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Available Donors",
+            data: availableDonors,
+            backgroundColor: "rgba(225, 29, 72, 0.85)",
+            borderRadius: 8
+          },
+          {
+            label: "Inventory Units",
+            data: inventoryUnits,
+            backgroundColor: "rgba(136, 19, 55, 0.35)",
+            borderRadius: 8
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: "bottom" }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}
